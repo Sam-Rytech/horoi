@@ -14,7 +14,7 @@
     "gate:g1": "tsx scripts/gate-g1.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
     "pack:ehpk": "npm run build && evenhub pack app/app.json dist/app -o horoi.ehpk",
-    "check": "tsx scripts/check-rules.ts && tsx scripts/check-sizing.ts"
+    "check": "tsx scripts/check-rules.ts && tsx scripts/check-sizing.ts && tsx scripts/check-alerts.ts"
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "^0.0.16",

@@ -76,5 +76,6 @@ export type ServerMsg =
 export type ClientMsg =
   | { t: 'hello'; deviceToken?: string; app: string; version: string }
   | { t: 'sync' }
+  | { t: 'ping' } // glasses heartbeat every 10 s: tells the server the app is open (F3 alerts)
   | { t: 'action.preview'; kind: ActionKind; symbol: string }
   | { t: 'action.confirm'; previewId: string; choice: 'suggested' | 'requested' };

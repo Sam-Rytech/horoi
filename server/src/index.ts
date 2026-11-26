@@ -19,6 +19,7 @@ const { MockFeed, feedHealth } = await import('./feed.js');
 const { Hub } = await import('./hub.js');
 const { startBot } = await import('./telegram.js');
 const { Actions } = await import('./actions.js');
+const { Alerts } = await import('./alerts.js');
 
 const PORT = Number(process.env.PORT ?? 8080);
 const useMock = process.env.FEED === 'mock' || !process.env.BYBIT_KEY;
@@ -42,9 +43,15 @@ hub.onAuthedMessage = (chatId, msg, reply) => {
       .catch(fail);
   }
 };
+let alerts: InstanceType<typeof Alerts> | undefined;
 if (process.env.TELEGRAM_TOKEN) {
-  const bot = startBot(process.env.TELEGRAM_TOKEN, hub, feed);
+  const bot = startBot(process.env.TELEGRAM_TOKEN, hub, feed, actions, () => alerts);
   actions.onExecuted = (chatId, text) => void bot.api.sendMessage(chatId, text).catch(() => {});
+  alerts = new Alerts(feed, hub, async (chatId, text, buttons) => {
+    const kb = buttons?.length ? { inline_keyboard: buttons.map((row) => row.map((b) => ({ text: b.text, callback_data: b.data }))) } : undefined;
+    await bot.api.sendMessage(chatId, text, { reply_markup: kb }).catch((e) => console.warn('[alerts] send', e.message));
+  });
+  alerts.start();
 }
 else console.warn('[telegram] TELEGRAM_TOKEN not set; pairing via POST /debug/pair only');
 

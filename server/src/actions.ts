@@ -12,7 +12,8 @@ import { randomBytes } from 'node:crypto';
 import type { ActionKind, PositionView, PreviewOption, PreviewView } from '../../shared/protocol.js';
 import { BybitError } from './bybit/rest.js';
 import type { BybitFeed } from './bybit/streams.js';
-import { db } from './db.js';
+import { dayStats, db } from './db.js';
+import { utcDay } from './rules.js';
 import { type Feed, feedHealth } from './feed.js';
 import { type Choice, fmtQty, type Instrument, type Plan, planAddMargin, planAddSize, planClose, planCut, planSlBreakeven } from './sizing.js';
 import { evaluateFor } from './state.js';
@@ -87,7 +88,10 @@ export class Actions {
 
   async preview(chatId: number, kind: ActionKind, symbol: string): Promise<{ ok: true; preview: PreviewView } | { ok: false; reason: string }> {
     const g = this.gate(chatId, kind);
-    if (!g.ok) return g;
+    if (!g.ok) {
+      dayStats.bump(utcDay(), chatId, 'blocked'); // the rules or stale data stopped it
+      return g;
+    }
     const p = this.feed.picture().positions.find((x) => x.symbol === symbol);
     if (!p) return { ok: false, reason: `No open ${symbol} position` };
     const inst = await this.instrument(symbol);
@@ -127,7 +131,7 @@ export class Actions {
     };
   }
 
-  async confirm(chatId: number, previewId: string, choice: 'suggested' | 'requested'): Promise<ActionResult> {
+  async confirm(chatId: number, previewId: string, choice: 'suggested' | 'requested', opts: { quiet?: boolean } = {}): Promise<ActionResult> {
     const pv = this.pending.get(previewId);
     if (!pv || pv.chatId !== chatId) return { ok: false, message: 'Unknown action. Try again.' };
     const logged = db.prepare('SELECT ok, result FROM action_log WHERE id = ?').get(previewId) as { ok: number; result: string } | undefined;
@@ -135,10 +139,16 @@ export class Actions {
     if (pv.expiresAt < Date.now()) return { ok: false, message: 'Preview expired (15 s). Open it again.' };
     const opt = choice === 'requested' ? pv.plan.requested : pv.plan.suggested;
     if (!opt) return { ok: false, message: 'Nothing to confirm' };
-    if (!opt.ok) return { ok: false, message: `Not allowed: ${opt.ruleCheck}` };
+    if (!opt.ok) {
+      dayStats.bump(utcDay(), chatId, 'blocked');
+      return { ok: false, message: `Not allowed: ${opt.ruleCheck}` };
+    }
 
     const g = this.gate(chatId, pv.kind);
-    if (!g.ok) return { ok: false, message: g.reason };
+    if (!g.ok) {
+      dayStats.bump(utcDay(), chatId, 'blocked');
+      return { ok: false, message: g.reason };
+    }
 
     // Re-check the position on the exchange, not our cache.
     const api = this.bybit!.rest;
@@ -167,7 +177,7 @@ export class Actions {
     this.pending.delete(previewId);
     if (res.ok) {
       await this.bybit!.reload().catch(() => {});
-      this.onExecuted?.(chatId, `✓ ${res.message}${res.detail ? ' · ' + res.detail : ''}`);
+      if (!opts.quiet) this.onExecuted?.(chatId, `✓ ${res.message}${res.detail ? ' · ' + res.detail : ''}`);
     }
     return res;
   }

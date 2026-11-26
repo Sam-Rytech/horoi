@@ -1,5 +1,8 @@
 // Telegram bot (grammY): /start, /pair <code>, /unpair, /rules. Alerts + daily report come in F3.
-import { Bot } from 'grammy';
+import { Bot, InlineKeyboard } from 'grammy';
+import type { PreviewView } from '../../shared/protocol.js';
+import type { Actions } from './actions.js';
+import type { Alerts } from './alerts.js';
 import { devices } from './db.js';
 import type { Feed } from './feed.js';
 import type { Hub } from './hub.js';
@@ -33,8 +36,64 @@ function rulesText(feed: Feed, chatId: number): string {
   ].join('\n');
 }
 
-export function startBot(token: string, hub: Hub, feed: Feed): Bot {
+function previewText(p: PreviewView, choice: 'suggested' | 'requested'): string {
+  const o = choice === 'requested' && p.requested ? p.requested : p.suggested;
+  return [`*${p.title}*`, `▶ ${o.label}`, o.ruleCheck, ...o.lines, '', o.ok ? 'Confirm within 15 s.' : 'Not allowed by your rules.'].join('\n');
+}
+
+function previewKeyboard(p: PreviewView, choice: 'suggested' | 'requested'): InlineKeyboard {
+  const o = choice === 'requested' && p.requested ? p.requested : p.suggested;
+  const kb = new InlineKeyboard();
+  if (o.ok) kb.text('✅ Confirm', `h:c:${p.previewId}:${choice === 'requested' ? 'r' : 's'}`);
+  if (p.requested) kb.text(choice === 'suggested' ? 'Show requested' : 'Show suggested', `h:t:${p.previewId}:${choice === 'suggested' ? 'r' : 's'}`);
+  return kb.row().text('↩ Back', 'h:x');
+}
+
+export function startBot(token: string, hub: Hub, feed: Feed, actions: Actions, alerts: () => Alerts | undefined): Bot {
   const bot = new Bot(token);
+  // Previews shown in Telegram, so "Show requested" can re-render without a new preview.
+  const shown = new Map<string, PreviewView>();
+
+  // Alert buttons → same pipeline as the glasses: preview (rules + fresh data) → Confirm → re-check → execute once.
+  bot.callbackQuery(/^h:p:(cut_half|sl_breakeven|close):([A-Z0-9]{2,20})$/, async (ctx) => {
+    const chatId = ctx.chat?.id;
+    if (!chatId || !devices.byChat(chatId).length) return ctx.answerCallbackQuery({ text: 'Pair your glasses first.' });
+    const r = await actions.preview(chatId, ctx.match[1] as any, ctx.match[2]);
+    if (!r.ok) {
+      await ctx.answerCallbackQuery({ text: r.reason, show_alert: true });
+      return;
+    }
+    shown.set(r.preview.previewId, r.preview);
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageText(previewText(r.preview, 'suggested'), { parse_mode: 'Markdown', reply_markup: previewKeyboard(r.preview, 'suggested') });
+  });
+
+  bot.callbackQuery(/^h:t:(h[0-9a-f]{24}):(s|r)$/, async (ctx) => {
+    const p = shown.get(ctx.match[1]);
+    if (!p) return ctx.answerCallbackQuery({ text: 'Preview expired. Use a fresh alert or the glasses.' });
+    const choice = ctx.match[2] === 'r' ? 'requested' : 'suggested';
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageText(previewText(p, choice), { parse_mode: 'Markdown', reply_markup: previewKeyboard(p, choice) });
+  });
+
+  bot.callbackQuery(/^h:c:(h[0-9a-f]{24}):(s|r)$/, async (ctx) => {
+    const chatId = ctx.chat!.id;
+    const res = await actions.confirm(chatId, ctx.match[1], ctx.match[2] === 'r' ? 'requested' : 'suggested', { quiet: true });
+    shown.delete(ctx.match[1]);
+    await ctx.answerCallbackQuery({ text: res.ok ? 'Done' : res.message, show_alert: !res.ok });
+    await ctx.editMessageText([res.ok ? '✅ DONE' : '❌ NOT DONE', res.message, res.detail ?? ''].filter(Boolean).join('\n'));
+  });
+
+  bot.callbackQuery('h:x', async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageText('Cancelled. Nothing was sent to Bybit.');
+  });
+
+  bot.command('report', (ctx) => {
+    const a = alerts();
+    return ctx.reply(a ? a.report(ctx.chat.id) : 'Reports are not running.');
+  });
+
 
   bot.command('start', (ctx) =>
     ctx.reply(
@@ -90,6 +149,7 @@ export function startBot(token: string, hub: Hub, feed: Feed): Bot {
   void bot.api.setMyCommands([
     { command: 'pair', description: 'Pair glasses with a 6-digit code' },
     { command: 'rules', description: 'Show or change your rules' },
+    { command: 'report', description: 'Today so far' },
     { command: 'unpair', description: 'Unpair all glasses' },
     { command: 'start', description: 'About Horoi' },
   ]);

@@ -70,6 +70,8 @@ export class Hub {
       case 'sync':
         if (!conn.token) return this.issueCode(conn);
         return this.sendSnapshot(conn);
+      case 'ping':
+        return; // lastRx already updated: that is the heartbeat
       default:
         if (!conn.token) return this.send(conn, { t: 'error', code: 'unpaired', message: 'Pair first.' });
         this.onAuthedMessage?.(conn.chatId!, msg, (m) => this.send(conn, m));

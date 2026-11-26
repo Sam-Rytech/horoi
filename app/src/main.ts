@@ -201,6 +201,8 @@ async function boot() {
   }
   draw();
   socket.connect();
+  // Heartbeat: while the app is open the server holds Telegram alerts back.
+  setInterval(() => socket.send({ t: 'ping' }), 10_000);
   // Tick: badge age, confirm countdown, expiry and result auto-return.
   setInterval(() => {
     if (mode === 'confirm' && preview && Date.now() > preview.expiresAt + 1000) return showResult(false, 'Preview expired', 'Open the action again.');
