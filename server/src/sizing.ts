@@ -150,6 +150,22 @@ export function planClose(p: PositionView, inst: Instrument): Plan {
  * prop firm allows to be sized). Suggested quantity = the most that keeps the total
  * worst case inside both today's room and the per-trade risk cap.
  */
+/**
+ * Adding at the current price moves the average entry. If the stop was protecting
+ * the position (at or past the old entry) but sits on the wrong side of the NEW
+ * entry, hitting it now books a loss. Seen live on 26 Nov: a breakeven stop closed
+ * −$0.88 after Add size. Returns a warning line, or null.
+ */
+export function stopPassedWarning(p: PositionView, addQty: number): string | null {
+  if (p.stopLoss <= 0 || addQty <= 0) return null;
+  const newEntry = (p.entry * p.size + p.mark * addQty) / (p.size + addQty);
+  const long = p.side === 'LONG';
+  const wasProtecting = long ? p.stopLoss >= p.entry : p.stopLoss <= p.entry;
+  const nowLoses = long ? p.stopLoss < newEntry : p.stopLoss > newEntry;
+  // Kept to one glasses line (~48 chars).
+  return wasProtecting && nowLoses ? `Stop ${px(p.stopLoss)} ${long ? 'below' : 'above'} new entry ${px(newEntry)}: books a loss` : null;
+}
+
 export function planAddSize(
   p: PositionView,
   inst: Instrument,
@@ -173,12 +189,15 @@ export function planAddSize(
   const choice = (q: number, label: string): Choice => {
     const ok = q >= inst.minQty && q <= fits;
     const worstAfter = current + q * perUnit;
+    const lines = [`Size ${fmtQty(p.size, inst.qtyStep)} → ${fmtQty(p.size + q, inst.qtyStep)}`, `Worst case ${usd(current)} → ${usd(worstAfter)}`];
+    const warn = stopPassedWarning(p, q);
+    if (warn) lines.push(warn);
     return {
       ok,
       value: q,
       label,
       ruleCheck: ok ? `OK · worst case ${usd(worstAfter)} fits` : q < inst.minQty ? 'No room for more size' : `Over limit by ${usd((q - fits) * perUnit)}`,
-      lines: [`Size ${fmtQty(p.size, inst.qtyStep)} → ${fmtQty(p.size + q, inst.qtyStep)}`, `Worst case ${usd(current)} → ${usd(worstAfter)}`],
+      lines,
     };
   };
   const suggested = Math.min(requestedQty, fits);

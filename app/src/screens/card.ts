@@ -31,28 +31,43 @@ export function lockReason(s: StateView | null, f: Freshness, kind: ActionKind, 
   return s.actionLocks?.[kind] ?? null;
 }
 
-function priceDigits(p: number): number {
-  if (p >= 1000) return 0;
-  if (p >= 10) return 2;
-  return 4;
+/** Price with enough precision to see movement: 96,312 · 3,288.10 · 12.345 · 0.012345 */
+export function fmtPrice(p: number): string {
+  if (!Number.isFinite(p) || p <= 0) return '—';
+  if (p >= 10_000) return num(p, 0);
+  if (p >= 100) return num(p, 2);
+  if (p >= 1) return num(p, 4);
+  return p.toPrecision(5); // tiny-price coins keep 5 significant digits
 }
 
+/** Size without pointless decimals: 125,000 · 12.5 · 0.050 */
+export function fmtSize(q: number): string {
+  if (q >= 1000) return num(q, 0);
+  if (q >= 1) return num(q, 2).replace(/\.?0+$/, '');
+  return num(q, 3);
+}
+
+// Bar characters that fit the 400 px hero box on one line (24 wrapped and forced a scrollbar).
+const BAR_W = 19;
+
 function heroText(s: StateView): string {
-  if (!s.room) return lines(`EQUITY  ${money(s.equity, 2)}`, bar(1, 24));
+  if (!s.room) return lines(`EQUITY  ${money(s.equity, 2)}`, bar(1, BAR_W));
   const r = s.room;
   const frac = r.dailyLimit > 0 ? r.room / r.dailyLimit : 0;
-  return lines(`ROOM TODAY  ${money(r.room)} / ${money(r.dailyLimit)}`, bar(frac, 24));
+  // Over the limit: say so plainly instead of showing a negative room.
+  if (r.room <= 0) return lines(`NO ROOM TODAY  over by ${money(-r.room)}`, bar(0, BAR_W));
+  return lines(`ROOM TODAY  ${money(r.room)} / ${money(r.dailyLimit)}`, bar(frac, BAR_W));
 }
 
 function positionText(p: PositionView | undefined, idx: number, total: number): string {
   if (!p) return lines('No open position', '', 'Open one on Bybit Demo;', 'it appears here live.');
-  const d = priceDigits(p.mark);
   const pager = total > 1 ? `   ${idx + 1}/${total}` : '';
   return lines(
-    `${p.symbol} ${p.side} ${num(p.size, p.size < 1 ? 3 : 2)} @ ${num(p.entry, d)}${pager}`,
-    `Mark ${num(p.mark, d)}   PnL ${signed(p.pnl)}`,
-    p.liq > 0 ? `Liq ${num(p.liq, d)}  (${pct(p.liqDistPct)})` : 'Liq none',
-    p.stopLoss > 0 ? `SL ${num(p.stopLoss, d)}` : 'SL not set',
+    `${p.symbol} ${p.side} ${fmtSize(p.size)} @ ${fmtPrice(p.entry)}${pager}`,
+    `Mark ${fmtPrice(p.mark)}   PnL ${signed(p.pnl, Math.abs(p.pnl) < 100 ? 2 : 0)}`,
+    // Same reading for longs and shorts: how far price can move before liquidation.
+    p.liq > 0 ? `Liq ${fmtPrice(p.liq)} · ${pct(Math.abs(p.liqDistPct))} away` : 'Liq none',
+    p.stopLoss > 0 ? `SL ${fmtPrice(p.stopLoss)}` : 'SL not set',
   );
 }
 
@@ -60,8 +75,8 @@ function footerText(s: StateView, f: Freshness): string {
   if (f.locked) return `LOCKED · ${f.reason}`;
   if (s.locks.length) return `LOCKED · ${s.locks[0]}`;
   if (!s.room) return `Equity ${money(s.equity, 2)} · Hold = actions`;
-  const cd = s.room.cooldownUntil > Date.now() ? `cooldown ${Math.ceil((s.room.cooldownUntil - Date.now()) / 60000)}m` : 'cooldown off';
-  return `Risk/trade ${pct(s.room.riskPerTradePct)} of ${pct(s.room.riskCapPct, 0)} · ${cd}`;
+  // Active cooldowns already arrive as a lock (above); otherwise show risk + how to act.
+  return `Risk/trade ${pct(s.room.riskPerTradePct)} of ${pct(s.room.riskCapPct, 0)} · Hold = actions`;
 }
 
 export function cardMenu(s: StateView, f: Freshness, posIdx: number): MenuItem[] {
@@ -81,9 +96,9 @@ export function cardScreen(s: StateView, f: Freshness, idx: number): Screen {
   return {
     key: 'card',
     boxes: [
-      { id: 1, name: 'hero', x: 16, y: 8, w: 400, h: 64, content: heroText(s) },
+      { id: 1, name: 'hero', x: 16, y: 4, w: 400, h: 76, content: heroText(s) },
       { id: 2, name: 'badge', x: 420, y: 8, w: 148, h: 32, content: f.badge() },
-      { id: 3, name: 'pos', x: 16, y: 80, w: 544, h: 150, capture: true, content: positionText(p, idx, s.positions.length) },
+      { id: 3, name: 'pos', x: 16, y: 86, w: 544, h: 148, capture: true, content: positionText(p, idx, s.positions.length) },
       { id: 4, name: 'foot', x: 16, y: 240, w: 544, h: 40, color: 3, content: footerText(s, f) },
     ],
     menu: cardMenu(s, f, idx),

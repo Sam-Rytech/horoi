@@ -64,4 +64,14 @@ check('close = full size', S.planClose(pos(), inst).suggested.value === 0.05);
   // budget min(108, 291.36) − 65.6 = 42.4 → 42.4/1312 = 0.0323 → 0.032
   check('add size suggests what fits the room', tight.suggested.value === 0.032 && tight.suggested.ok && !!tight.requested && !tight.requested.ok, tight.suggested.label);
 }
+// Add size vs an existing breakeven stop (the live 26 Nov case)
+{
+  const be = pos({ size: 0.01, entry: 60_679.4, mark: 60_835, stopLoss: 60_746.2 });
+  const w = S.stopPassedWarning(be, 0.01);
+  check('warns when added size moves entry past a BE stop', !!w && w.includes('60,746') && w.includes('60,757'), w ?? '');
+  check('warning shows on the add-size confirm', S.planAddSize(be, inst, 3_000, 70_000, 3).suggested.lines.some((l) => l.startsWith('Stop 60,746 below new entry')));
+  check('no warning when the stop is still past the new entry', S.stopPassedWarning(pos({ stopLoss: 97_500, mark: 98_000 }), 0.01) === null);
+  check('no warning for a plain protective stop below entry', S.stopPassedWarning(pos({ stopLoss: 95_000 }), 0.05) === null);
+  check('short mirror case', !!S.stopPassedWarning(pos({ side: 'SHORT', entry: 3_000, mark: 2_900, stopLoss: 2_990, size: 1 }), 1));
+}
 process.exit(fail ? 1 : 0);
