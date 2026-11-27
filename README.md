@@ -4,8 +4,11 @@
 
 **Prop-firm rules, enforced at a glance on Even Realities G2.** Horoi shows how much loss room you have left today, and only lets you act in ways that keep you inside your rules, on data that is provably fresh.
 
-Track: **Exchanges & Stocks** (Bybit). Telegram bot on top.
-Safety: **Bybit Demo Trading only** · keys never leave the server · no withdraw permission · no advice.
+Built during the hackathon on DoraHacks (23–29 Nov 2026); first commit 26 Nov 2026, no pre-hackathon code. Track: **Exchanges & Stocks** (Bybit), with a Telegram bot on top.
+
+Independent project, not affiliated with Bybit, Even Realities or Telegram.
+
+Safety: **Bybit Demo Trading only** · keys never leave the server · no withdraw permission. **Not financial advice.** Horoi applies the limits you set; alerts are best effort and can be late or missed.
 
 `Demo video: <link>` · Live server: https://horoi.fly.dev · Bot: [@Horoitradebot](https://t.me/Horoitradebot)
 
@@ -92,7 +95,7 @@ npm run check               # 53 checks
 - Simulator: `node node_modules/@evenrealities/evenhub-simulator/bin/index.js http://localhost:8080`, then send `/pair <code>` to your bot.
 - `FEED=mock` runs on a fake BTC position without Bybit keys.
 - `DEBUG_TOKEN=<secret>` enables `/debug/feed` (cut the exchange feed to see stale-locking) and `/debug/pair`.
-- `DNS_SERVERS=1.1.1.1,8.8.8.8`: only if your ISP can't resolve `*.bybit.com` (we hit this in Lagos).
+- `DNS_SERVERS=1.1.1.1,8.8.8.8`: only if your network can't resolve `*.bybit.com`.
 - Deploy: `fly deploy` (see `fly.toml`; secrets via `fly secrets set`). Installable package: `npm run pack:ehpk`.
 
 ## What existed before 23 Nov
@@ -100,6 +103,12 @@ npm run check               # 53 checks
 **Nothing.** All code in this repo, including the `app/src/g2/` toolkit (screen renderer, input normaliser, freshness, pairing, socket), was written during the hackathon (23–29 Nov 2026). The same toolkit was copied into the sibling project, [Khwan](https://github.com/Sam-Rytech/khwan). Third-party: Even Hub SDK, Fastify, ws, grammY, undici, Vite, TypeScript.
 
 **AI-assisted coding:** built with Claude Code (Anthropic) as a pair programmer. The author set the plan, the rules and the safety limits, and tested the flows on Bybit Demo, in Telegram and in the simulator.
+
+## More
+
+- [`docs/SECURITY.md`](docs/SECURITY.md): what is protected, the threats and the decisions, with a checklist.
+- [`docs/DEPLOY.md`](docs/DEPLOY.md): Fly.io, secrets, the glasses package, checks after deploy.
+- Licence: MIT, see [`LICENSE`](LICENSE).
 
 ## Feature requests
 

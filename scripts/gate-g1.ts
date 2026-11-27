@@ -23,6 +23,8 @@ const QTY = '0.001';
 const CLOSE_AT_END = process.argv.includes('--close');
 
 const creds = credsFromEnv();
+// This script opens and closes real orders: refuse anything but Bybit Demo Trading.
+if (!creds.baseUrl.includes('api-demo.bybit.com')) throw new Error('gate-g1 runs against Bybit Demo Trading only');
 const api = new BybitRest(creds);
 const results: { step: string; ok: boolean; detail: string }[] = [];
 

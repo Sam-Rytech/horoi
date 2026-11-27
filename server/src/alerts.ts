@@ -56,7 +56,7 @@ export function targetPosition(breaches: Breach[], positions: PositionView[]): P
 
 export function alertText(breaches: Breach[], room: RoomView | null, p: PositionView | undefined): string {
   return [
-    '⚠️ Near breach (glasses closed)',
+    'Near breach (glasses closed)',
     ...breaches.map((b) => `• ${b.text}`),
     p ? `${p.symbol} ${p.side} ${p.size} @ ${px(p.entry)} · mark ${px(p.mark)} · PnL ${p.pnl >= 0 ? '+' : '−'}$${Math.abs(p.pnl).toFixed(2)}` : '',
     room && !breaches.some((b) => b.kind === 'room') ? `Room today ${usd(room.room)} of ${usd(room.dailyLimit)}` : '',
@@ -90,7 +90,7 @@ export function reportText(input: {
   const usedPct = dailyLimit ? Math.round((stats.max_used / dailyLimit) * 100) : null;
   const acts = actions.length ? actions.map((a) => `${ACTION_NAMES[a.kind] ?? a.kind} ×${a.n}`).join(', ') : 'none';
   return [
-    `📊 Horoi ${input.final ? 'daily report' : 'today so far'} · ${day} (UTC)`,
+    `Horoi ${input.final ? 'daily report' : 'today so far'} · ${day} (UTC)`,
     startEquity != null ? `Equity ${usd(startEquity)} → ${usd(endEquity)} (${change! >= 0 ? '+' : '−'}$${Math.abs(change!).toFixed(2)})` : `Equity ${usd(endEquity)}`,
     dailyLimit ? `Max room used ${usd(stats.max_used)} of ${usd(dailyLimit)} (${usedPct}%)` : '',
     `Actions taken: ${acts}`,
@@ -146,10 +146,10 @@ export class Alerts {
       const buttons: AlertButton[][] = p
         ? [
             [
-              { text: '✂️ Cut 50%', data: `h:p:cut_half:${p.symbol}` },
-              { text: '🛡 SL to BE', data: `h:p:sl_breakeven:${p.symbol}` },
+              { text: 'Cut 50%', data: `h:p:cut_half:${p.symbol}` },
+              { text: 'SL to breakeven', data: `h:p:sl_breakeven:${p.symbol}` },
             ],
-            [{ text: '⛔ Close', data: `h:p:close:${p.symbol}` }],
+            [{ text: 'Close', data: `h:p:close:${p.symbol}` }],
           ]
         : [];
       await this.send(chatId, alertText(breaches, ev.room, p), buttons);

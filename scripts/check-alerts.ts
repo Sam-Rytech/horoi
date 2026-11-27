@@ -36,7 +36,7 @@ check('buttons target the position near liquidation', A.targetPosition(nearLiq, 
 check('room-only alert targets the largest position', A.targetPosition(lowRoom, [pos({ size: 0.001 }), pos({ symbol: 'ETHUSDT', size: 1, mark: 2_000 })])?.symbol === 'ETHUSDT');
 
 const t = A.alertText(both, room(500), pos({ liqDistPct: -1.5, pnl: -12.3 }));
-check('alert text: headline, reasons, position, call to action', t.startsWith('⚠️ Near breach (glasses closed)') && t.includes('• Room today $500 of $3,499 (14% left)') && t.includes('BTCUSDT liq 54,800 is 1.5% away') && t.includes('PnL −$12.30') && t.includes('checked against your rules'), t);
+check('alert text: headline, reasons, position, call to action', t.startsWith('Near breach (glasses closed)') && t.includes('• Room today $500 of $3,499 (14% left)') && t.includes('BTCUSDT liq 54,800 is 1.5% away') && t.includes('PnL −$12.30') && t.includes('checked against your rules'), t);
 
 // Report
 const day = '2026-11-26';

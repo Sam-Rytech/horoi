@@ -55,7 +55,8 @@ if (process.env.TELEGRAM_TOKEN) {
 }
 else console.warn('[telegram] TELEGRAM_TOKEN not set; pairing via POST /debug/pair only');
 
-const app = Fastify({ logger: { level: 'warn' } });
+const { BODY_LIMIT_BYTES } = await import('./limits.js');
+const app = Fastify({ logger: { level: 'warn' }, bodyLimit: BODY_LIMIT_BYTES });
 await app.register(fastifyWebsocket);
 
 app.get('/ws', { websocket: true }, (socket) => hub.attach(socket));

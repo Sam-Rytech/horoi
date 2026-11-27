@@ -7,6 +7,7 @@ import { devices } from './db.js';
 import type { Feed } from './feed.js';
 import type { Hub } from './hub.js';
 import { ensureRules, RULE_FIELDS, saveRules } from './rules.js';
+import { LIMITS } from './limits.js';
 import { evaluateFor } from './state.js';
 
 const usd = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -44,7 +45,7 @@ function previewText(p: PreviewView, choice: 'suggested' | 'requested'): string 
 function previewKeyboard(p: PreviewView, choice: 'suggested' | 'requested'): InlineKeyboard {
   const o = choice === 'requested' && p.requested ? p.requested : p.suggested;
   const kb = new InlineKeyboard();
-  if (o.ok) kb.text('✅ Confirm', `h:c:${p.previewId}:${choice === 'requested' ? 'r' : 's'}`);
+  if (o.ok) kb.text('Confirm', `h:c:${p.previewId}:${choice === 'requested' ? 'r' : 's'}`);
   if (p.requested) kb.text(choice === 'suggested' ? 'Show requested' : 'Show suggested', `h:t:${p.previewId}:${choice === 'suggested' ? 'r' : 's'}`);
   return kb.row().text('↩ Back', 'h:x');
 }
@@ -81,7 +82,7 @@ export function startBot(token: string, hub: Hub, feed: Feed, actions: Actions, 
     const res = await actions.confirm(chatId, ctx.match[1], ctx.match[2] === 'r' ? 'requested' : 'suggested', { quiet: true });
     shown.delete(ctx.match[1]);
     await ctx.answerCallbackQuery({ text: res.ok ? 'Done' : res.message, show_alert: !res.ok });
-    await ctx.editMessageText([res.ok ? '✅ DONE' : '❌ NOT DONE', res.message, res.detail ?? ''].filter(Boolean).join('\n'));
+    await ctx.editMessageText([res.ok ? 'DONE' : 'NOT DONE', res.message, res.detail ?? ''].filter(Boolean).join('\n'));
   });
 
   bot.callbackQuery('h:x', async (ctx) => {
@@ -113,9 +114,16 @@ export function startBot(token: string, hub: Hub, feed: Feed, actions: Actions, 
     const code = (ctx.match ?? '').replace(/\D/g, '');
     if (code.length !== 6) return ctx.reply('Send the 6-digit code from your glasses, e.g. `/pair 123456`.', { parse_mode: 'Markdown' });
     const label = ctx.from?.first_name ?? 'glasses';
+    // Codes are 6 digits and pairing grants trading actions: cap wrong guesses per chat.
+    const key = `pair:${ctx.chat.id}`;
+    const wait = LIMITS.pairFailsPerChat.retryAfter(key);
+    if (wait) return ctx.reply(`Too many wrong codes. Try again in ${Math.ceil(wait / 60)} min.`);
     const r = hub.claimPair(code, ctx.chat.id, label);
-    if (!r.ok) return ctx.reply(r.reason);
-    return ctx.reply('Paired ✓ Your glasses now show the live card.');
+    if (!r.ok) {
+      LIMITS.pairFailsPerChat.take(key);
+      return ctx.reply(r.reason);
+    }
+    return ctx.reply('Paired. Your glasses now show the live card.');
   });
 
   bot.command('rules', (ctx) => {

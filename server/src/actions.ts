@@ -177,7 +177,7 @@ export class Actions {
     this.pending.delete(previewId);
     if (res.ok) {
       await this.bybit!.reload().catch(() => {});
-      if (!opts.quiet) this.onExecuted?.(chatId, `✓ ${res.message}${res.detail ? ' · ' + res.detail : ''}`);
+      if (!opts.quiet) this.onExecuted?.(chatId, `Done: ${res.message}${res.detail ? ' · ' + res.detail : ''}`);
     }
     return res;
   }
