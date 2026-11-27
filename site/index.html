@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horoi: prop-firm rules on Even G2</title>
+<meta name="description" content="Horoi puts your prop-firm limits on Even Realities G2 glasses: room left today, distance to liquidation, and only the actions that keep you inside your rules. Built on Bybit Demo Trading.">
+<meta property="og:title" content="Horoi: stay inside the line">
+<meta property="og:description" content="Prop-firm rules on Even Realities G2 glasses, on data that is provably fresh.">
+<meta property="og:image" content="img/card.png">
+<meta name="color-scheme" content="light dark">
+<style>
+@font-face {
+  font-family: "Marcellus";
+  src: url("fonts/marcellus-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --stone: #E4E5E2;
+  --stone-raised: #EEEFEC;
+  --cut: #8B8F93;
+  --ink: #1C2127;
+  --ink-soft: #444B53;
+  --line: #1F4E8C;
+  --screen: #000;
+  --rule: #C9CBC7;
+  --serif: "Marcellus", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --measure: 62ch;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --stone: #171B20;
+    --stone-raised: #20262D;
+    --cut: #8E959C;
+    --ink: #E6E7E4;
+    --ink-soft: #B4BAC0;
+    --line: #7FA8E0;
+    --rule: #2E353D;
+  }
+  .inscription { text-shadow: 0 1px 0 rgba(0,0,0,0.7); }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--stone);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--sans);
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--line); text-underline-offset: 0.18em; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--line); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+
+/* Header */
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-top: 28px; }
+.mark { font: 1.75rem/1 var(--serif); letter-spacing: 0.06em; color: var(--ink); text-decoration: none; }
+.top nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: 0.95rem; }
+.top nav a { color: var(--ink-soft); text-decoration: none; }
+.top nav a:hover { color: var(--line); text-decoration: underline; }
+
+/* Hero: headline beside a stele carrying the live card */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(32px, 6vw, 80px);
+  align-items: end;
+  /* top/bottom only: .wrap owns the side padding */
+  padding-top: clamp(48px, 9vw, 104px);
+  padding-bottom: clamp(40px, 6vw, 72px);
+}
+h1 {
+  font: 400 clamp(2.9rem, 7.4vw, 5.6rem)/0.98 var(--serif);
+  letter-spacing: 0.01em;
+  margin: 0 0 28px;
+}
+.lead { font-size: 1.2rem; line-height: 1.55; max-width: 34ch; color: var(--ink-soft); margin: 0 0 32px; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.btn {
+  display: inline-block;
+  padding: 13px 22px;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.btn.primary { background: var(--ink); color: var(--stone); }
+.btn:hover { border-color: var(--line); }
+.btn.primary:hover { background: var(--line); border-color: var(--line); color: #fff; }
+
+.stele {
+  background: var(--stone-raised);
+  padding: 40px clamp(18px, 3vw, 34px) 30px;
+  clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  box-shadow: inset 0 -1px 0 var(--rule);
+}
+.inscription {
+  font-family: var(--serif);
+  text-align: center;
+  color: var(--cut);
+  letter-spacing: 0.28em;
+  font-size: clamp(0.95rem, 1.8vw, 1.2rem);
+  margin: 0 0 6px;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.65), 0 -1px 0 rgba(0,0,0,0.12);
+}
+.inscription-note { text-align: center; font-size: 0.85rem; color: var(--cut); margin: 0 0 24px; }
+.screen { background: var(--screen); border-radius: 10px; padding: 6px; }
+.screen img { width: 100%; border-radius: 6px; }
+.caption { font-size: 0.9rem; color: var(--ink-soft); margin: 12px 0 0; }
+
+/* The line: the one recurring motif */
+.boundary { height: 6px; background: var(--line); margin: 0; border: 0; }
+
+/* Sections */
+section { padding: clamp(56px, 8vw, 96px) 0; }
+section + section { border-top: 1px solid var(--rule); }
+h2 { font: 400 clamp(1.9rem, 3.8vw, 2.8rem)/1.1 var(--serif); margin: 0 0 20px; letter-spacing: 0.01em; }
+h3 { font: 600 1.1rem/1.3 var(--sans); margin: 0 0 6px; }
+p { margin: 0 0 16px; max-width: var(--measure); }
+
+.split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+
+table { border-collapse: collapse; width: 100%; max-width: 640px; margin-top: 8px; font-size: 0.98rem; }
+th, td { text-align: left; padding: 12px 14px 12px 0; vertical-align: top; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+.pair figure, .shot { margin: 0; }
+figcaption { font-size: 0.9rem; color: var(--ink-soft); margin-top: 10px; max-width: 46ch; }
+
+ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+ol.steps li { counter-increment: step; padding: 0 22px 0 0; border-top: 6px solid var(--line); padding-top: 18px; }
+ol.steps li + li { padding-left: 0; }
+ol.steps li::before { content: counter(step); font: 400 2.2rem/1 var(--serif); display: block; margin-bottom: 10px; color: var(--line); }
+ol.steps p { font-size: 0.98rem; }
+
+.telegram {
+  background: var(--stone-raised);
+  border-left: 6px solid var(--line);
+  padding: 20px 22px;
+  max-width: 460px;
+  font-size: 0.98rem;
+}
+.telegram p { margin: 0 0 4px; }
+.telegram .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.telegram .buttons span { border: 1px solid var(--rule); padding: 6px 12px; font-size: 0.9rem; }
+
+ul.plain { padding-left: 1.1em; margin: 0 0 16px; max-width: var(--measure); }
+ul.plain li { margin-bottom: 8px; }
+
+footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 0.92rem; color: var(--ink-soft); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
+
+@media (max-width: 860px) {
+  .hero, .split { grid-template-columns: 1fr; }
+  .hero { align-items: start; }
+  ol.steps { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+}
+@media (max-width: 520px) {
+  .pair { grid-template-columns: 1fr; }
+  ol.steps { grid-template-columns: 1fr; }
+  .top { flex-direction: column; gap: 14px; }
+  td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="mark" href="#">HOROI</a>
+  <nav aria-label="Page">
+    <a href="#rules">Rules</a>
+    <a href="#actions">Actions</a>
+    <a href="#safety">Safety</a>
+    <a href="https://github.com/Sam-Rytech/horoi">Code</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Stay inside the line.</h1>
+      <p class="lead">Horoi puts your prop-firm limits on Even Realities G2 glasses: how much you can still lose today, how far you are from liquidation, and only the actions that keep you inside your rules.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://t.me/Horoitradebot">Open the Telegram bot</a>
+        <a class="btn" href="https://github.com/Sam-Rytech/horoi">Read the code</a>
+      </div>
+    </div>
+    <div class="stele">
+      <p class="inscription" lang="grc">ΗΟΡΟΣ ΕΙΜΙ ΤΗΣ ΑΓΟΡΑΣ</p>
+      <p class="inscription-note">"I am the boundary of the market." A boundary stone from the Athenian Agora.</p>
+      <div class="screen"><img src="img/card.png" width="576" height="288" alt="Horoi card on the glasses: Room today $212 of $500, BTCUSDT long 0.050 at 96,840, mark 96,312, PnL minus $26.40, liquidation 88,140, 8.5% away, stop-loss not set, risk per trade 1.9% of 3%, live."></div>
+      <p class="caption">The live card on the glasses, from the Even Hub simulator.</p>
+    </div>
+  </div>
+  <hr class="boundary">
+
+  <section id="rules">
+    <div class="wrap split">
+      <div>
+        <h2>One bad day ends a funded account.</h2>
+        <p>Prop firms fund traders on strict terms: lose more than about 5% of the day's starting equity, or fall below a drawdown floor, and the account is closed. It usually happens in the moment, by adding to a loser or "just this once".</p>
+        <p>The numbers that matter sit on a screen nobody is looking at. Horoi keeps them in your eyeline and refuses the actions that would break them.</p>
+      </div>
+      <div>
+        <table>
+          <caption class="caption" style="caption-side: bottom; text-align: left;">Defaults, changeable in Telegram with /rules.</caption>
+          <thead><tr><th scope="col">Rule</th><th scope="col">Default</th><th scope="col">What it stops</th></tr></thead>
+          <tbody>
+            <tr><td>Daily loss limit</td><td>5% of start-of-day equity</td><td>Adding risk once the room is gone</td></tr>
+            <tr><td>Drawdown floor</td><td>10% below the starting balance</td><td>Everything except closing</td></tr>
+            <tr><td>Per-trade risk</td><td>3% of equity</td><td>Sizes beyond the cap</td></tr>
+            <tr><td>Cooldown</td><td>10 min after a losing close</td><td>Revenge trades</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="actions">
+    <div class="wrap">
+      <h2>It offers the size that fits.</h2>
+      <p>Hold the glasses' touchpad for actions: add margin, add size, stop-loss to breakeven, cut half, close. Each one opens a preview with the size your rules still allow, next to what you asked for. Swipe to compare; only a size that fits can be confirmed.</p>
+      <div class="pair">
+        <figure>
+          <div class="screen"><img src="img/confirm-suggested.png" width="576" height="288" alt="Add margin preview: suggested $190, uses $190 of $212 room, liquidation 88,140 to 84,340. Tap to confirm."></div>
+          <figcaption>Suggested: the most margin today's room allows.</figcaption>
+        </figure>
+        <figure>
+          <div class="screen"><img src="img/confirm-requested.png" width="576" height="288" alt="Add margin preview: requested $240, over room by $50, not allowed."></div>
+          <figcaption>Requested: shown, explained, and not allowed.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Every action takes the same four steps.</h2>
+      <p>From the glasses or from a Telegram alert, nothing reaches the exchange without passing all four.</p>
+      <ol class="steps">
+        <li><h3>Preview</h3><p>The data must be fresh and the rules must allow the action. The size that fits is worked out here.</p></li>
+        <li><h3>Confirm</h3><p>A tap within 15 seconds. An old preview cannot be confirmed.</p></li>
+        <li><h3>Re-check</h3><p>The server reads the position again from Bybit and checks the rules again. Anything changed, nothing happens.</p></li>
+        <li><h3>Execute once</h3><p>The action is logged before it is sent, with a unique order id, so a double tap cannot repeat it.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div>
+        <h2>Stale data cannot trade.</h2>
+        <p>The badge shows how old the data is. After ten seconds without fresh prices, or after a missed message, every action locks, on the glasses and on the server.</p>
+        <p>When today's room is used up, Horoi says so plainly and only lets you reduce risk.</p>
+      </div>
+      <div class="pair">
+        <figure>
+          <div class="screen"><img src="img/stale.png" width="576" height="288" alt="Card marked stale, locked because prices have been silent for 12 seconds."></div>
+          <figcaption>Feed silent: locked.</figcaption>
+        </figure>
+        <figure>
+          <div class="screen"><img src="img/no-room.png" width="576" height="288" alt="Card reading no room today, over by $50, locked."></div>
+          <figcaption>Room used up: only cut or close.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <h2>When the glasses are off.</h2>
+        <p>If less than a quarter of today's room is left, or a position comes within 3% of liquidation while the glasses are closed, the bot sends one alert with the actions that reduce risk. They go through the same four steps.</p>
+        <p>At the end of each trading day it sends a short report: equity change, room used, actions taken and actions it stopped.</p>
+      </div>
+      <div class="telegram" aria-label="Example Telegram alert">
+        <p><strong>Near breach (glasses closed)</strong></p>
+        <p>BTCUSDT liq 59,577 is 1.7% away</p>
+        <p>BTCUSDT LONG 0.01 @ 60,593</p>
+        <div class="buttons" aria-hidden="true"><span>Cut 50%</span><span>SL to breakeven</span><span>Close</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety">
+    <div class="wrap split">
+      <div>
+        <h2>Built for Bybit Demo Trading.</h2>
+        <p>Horoi is a hackathon project and runs on Bybit's demo accounts. It is not financial advice; it applies the limits you set, and alerts are best effort.</p>
+      </div>
+      <div>
+        <ul class="plain">
+          <li>API keys live only on the server. The glasses app holds none.</li>
+          <li>Keys are created without withdrawal permission.</li>
+          <li>Rules are measured in USDT, the coin the account trades in.</li>
+          <li>Tested in the official Even Hub simulator; not yet on G2 hardware.</li>
+        </ul>
+        <p><a href="https://github.com/Sam-Rytech/horoi/blob/main/docs/SECURITY.md">Read the security notes</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Built during the hackathon on DoraHacks, 23 to 29 November 2026. Independent project, not affiliated with Bybit, Even Realities or Telegram.</span>
+    <nav aria-label="Links">
+      <a href="https://github.com/Sam-Rytech/horoi">GitHub</a>
+      <a href="https://t.me/Horoitradebot">Telegram</a>
+      <a href="https://github.com/Sam-Rytech/horoi/blob/main/LICENSE">MIT licence</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -6,3 +6,4 @@ data/
 *.db
 *.db-*
 !app/.env.ehpk
+site/.vercel

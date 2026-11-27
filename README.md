@@ -10,7 +10,7 @@ Independent project, not affiliated with Bybit, Even Realities or Telegram.
 
 Safety: **Bybit Demo Trading only** · keys never leave the server · no withdraw permission. **Not financial advice.** Horoi applies the limits you set; alerts are best effort and can be late or missed.
 
-`Demo video: <link>` · Live server: https://horoi.fly.dev · Bot: [@Horoitradebot](https://t.me/Horoitradebot)
+Website: https://horoi.vercel.app · `Demo video: <link>` · Live server: https://horoi.fly.dev · Bot: [@Horoitradebot](https://t.me/Horoitradebot)
 
 ---
 
