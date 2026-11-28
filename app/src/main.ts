@@ -8,6 +8,7 @@ import { enableKeyboardMirror, onGesture } from './g2/input';
 import { clearDeviceToken, getDeviceToken, pairingScreen, setDeviceToken } from './g2/pairing';
 import { invalidate, render, setMirrorElement } from './g2/screen';
 import { defaultWsUrl, Socket } from './g2/socket';
+import { mountPhone, renderPhone } from './phone';
 import { cardScreen, lockReason, MENU_ACTION, MENU_IDS, messageScreen } from './screens/card';
 import { busyScreen, type Choice, confirmScreen, optionFor, resultScreen } from './screens/confirm';
 
@@ -44,6 +45,14 @@ function showResult(ok: boolean, message: string, detail?: string) {
 }
 
 function draw() {
+  renderPhone({
+    mode: mode === 'pairing' ? 'pairing' : state ? 'live' : 'connecting',
+    online: socket.open,
+    bot: BOT,
+    code: pairCode,
+    fresh: fresh.state,
+    state,
+  });
   switch (mode) {
     case 'pairing':
       return void render(pairingScreen({ app: 'Horoi', bot: BOT, code: pairCode }));
@@ -195,7 +204,9 @@ onGesture((g) => {
 
 async function boot() {
   await initBridge();
+  mountPhone(document.getElementById('phone'));
   if (isMirrorMode()) {
+    document.getElementById('mirror-wrap')?.removeAttribute('hidden');
     setMirrorElement(document.getElementById('mirror'));
     enableKeyboardMirror();
   }
