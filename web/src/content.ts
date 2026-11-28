@@ -22,8 +22,6 @@ export const hero = {
   eyebrow: 'Prop-firm rules · Even Realities G2 · Bybit Demo',
   title: ['Stay inside', 'the line.'],
   body: 'Horoi puts your prop-firm limits in your eyeline: the loss room left today, the distance to liquidation, and only the actions that keep you inside your rules.',
-  inscription: 'ΗΟΡΟΣ ΕΙΜΙ ΤΗΣ ΑΓΟΡΑΣ',
-  translation: 'I am the boundary of the market. A boundary stone, Athenian Agora.',
   caption: 'The live card on G2, captured in the Even Hub simulator.',
   primary: 'Open the Telegram bot',
   secondary: 'Read the code',

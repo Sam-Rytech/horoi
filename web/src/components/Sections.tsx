@@ -113,9 +113,8 @@ export function Hero() {
         </figure>
       </div>
 
-      {/* The boundary line, with the inscription of the Agora stone. */}
+      {/* The boundary line. */}
       <div className="relative -mx-4 mt-8 sm:-mx-6 md:-mx-[5vw] md:mt-12" aria-hidden="true">
-        <p className="enter px-4 pb-2 font-mono text-[0.6875rem] tracking-[0.32em] text-phos sm:px-6 md:px-[5vw] md:text-[0.8125rem]">{hero.inscription}</p>
         <div className="enter-line h-px w-full bg-phos" />
       </div>
 
@@ -129,8 +128,7 @@ export function Hero() {
             <Pill href={links.code}>{hero.secondary}</Pill>
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-4 font-mono text-label text-dim uppercase md:items-end md:text-right">
-          <p className="normal-case tracking-[0.02em] text-[0.8125rem] text-dim">{hero.translation}</p>
+        <div className="flex flex-col justify-end gap-4 font-mono text-label text-dim uppercase md:items-end md:text-right">
           <dl className="flex gap-8">
             <div>
               <dt>UTC</dt>
