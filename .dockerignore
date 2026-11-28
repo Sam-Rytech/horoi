@@ -4,3 +4,5 @@ data
 .env
 *.ehpk
 .git
+web
+site

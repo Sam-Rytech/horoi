@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+/* Lenis' own stylesheet (its package exports don't expose the .css path). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+@font-face {
+  font-family: "Marcellus";
+  src: url("/fonts/marcellus-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------
+   Horoi: a boundary stone. Inscribed capitals (Marcellus) on ink, one
+   phosphor accent taken from the glasses' own display colour.
+   ------------------------------------------------------------------ */
+@theme {
+  --font-display: "Marcellus", "Trajan Pro", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --color-ink: #06080c;
+  --color-ink-2: #0b0f15;
+  --color-stone: #e6e3da;
+  --color-dim: #8d918a;
+  --color-phos: #36f26a;
+  --color-warn: #ffb547;
+
+  --text-hero: clamp(3rem, 8.4vw, 8.5rem);
+  --text-hero--line-height: 0.94;
+  --text-hero--letter-spacing: -0.01em;
+
+  --text-display: clamp(2rem, 4.6vw, 4.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.005em;
+
+  --text-lead: clamp(1.0625rem, 1.5vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.01em;
+
+  --text-body: clamp(0.9375rem, 1.05vw, 1.0625rem);
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: -0.01em;
+
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.16em;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-ink);
+  }
+  body {
+    margin: 0;
+    background: var(--color-ink);
+    color: var(--color-stone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-phos);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-phos);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer utilities {
+  .h-screen-s {
+    height: 100svh;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Captures from the glasses are 576x288 pixels; keep them sharp when scaled. */
+  .pixels {
+    image-rendering: auto;
+  }
+  /* The G2 display: green on black, its own monospace grid. */
+  .lens {
+    background: #000;
+    color: #00ff00;
+    font-family: var(--font-mono);
+  }
+
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal] {
+      transform: none;
+      transition: opacity 0.01s;
+    }
+  }
+}
+
+@keyframes beat-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.enter {
+  animation: rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.enter-line {
+  transform-origin: left;
+  animation: draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .enter-line {
+    animation: none;
+  }
+}
