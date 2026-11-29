@@ -7,6 +7,7 @@
 export const links = {
   bot: 'https://t.me/Horoitradebot',
   code: 'https://github.com/Sam-Rytech/horoi',
+  video: 'https://youtu.be/qMLI04IANU8',
   security: 'https://github.com/Sam-Rytech/horoi/blob/main/docs/SECURITY.md',
   licence: 'https://github.com/Sam-Rytech/horoi/blob/main/LICENSE',
 };
@@ -25,6 +26,7 @@ export const hero = {
   caption: 'The live card on G2, captured in the Even Hub simulator.',
   primary: 'Open the Telegram bot',
   secondary: 'Read the code',
+  video: 'Watch the demo (1:36)',
 };
 
 /** The trading day the scroll draws. Equity in USDT, time in UTC hours. */

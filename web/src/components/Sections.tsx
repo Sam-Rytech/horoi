@@ -126,6 +126,7 @@ export function Hero() {
               {hero.primary}
             </Pill>
             <Pill href={links.code}>{hero.secondary}</Pill>
+            <Pill href={links.video}>{hero.video}</Pill>
           </div>
         </div>
         <div className="flex flex-col justify-end gap-4 font-mono text-label text-dim uppercase md:items-end md:text-right">
@@ -288,6 +289,7 @@ export function Closing() {
           {hero.primary}
         </Pill>
         <Pill href={links.code}>{hero.secondary}</Pill>
+            <Pill href={links.video}>{hero.video}</Pill>
       </div>
       <div className="mt-14 overflow-hidden" aria-hidden="true">
         <span ref={fit} className="inline-block font-display leading-[0.8] whitespace-nowrap text-stone">
